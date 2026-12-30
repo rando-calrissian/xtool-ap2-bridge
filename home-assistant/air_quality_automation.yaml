@@ -1,0 +1,60 @@
+alias: AP2 purifier follows air quality
+description: >-
+  Runs the AP2 while PM2.5 is high near it. It uses its own request on the AP2 bridge
+  ("air-quality"), so prints and manual control carry on independently.
+trigger_variables:
+  # The PM2.5 sensor in the same room as the AP2
+  pm25: sensor.office_pm2_5
+trigger:
+  # Raised: 15 or more for 2 minutes
+  - platform: template
+    id: "2"
+    value_template: "{{ states(pm25) | float(0) >= 15 }}"
+    for: "00:02:00"
+  # High: 35 or more for 1 minute
+  - platform: template
+    id: "4"
+    value_template: "{{ states(pm25) | float(0) >= 35 }}"
+    for: "00:01:00"
+  # Easing off: below 25 for 10 minutes
+  - platform: template
+    id: ease
+    value_template: "{{ states(pm25) | float(99) < 25 }}"
+    for: "00:10:00"
+  # Clean: below 10 for 10 minutes
+  - platform: template
+    id: "off"
+    value_template: "{{ states(pm25) | float(99) < 10 }}"
+    for: "00:10:00"
+  # Sensor gone for 15 minutes: don't leave the fan running blind
+  - platform: template
+    id: "off"
+    value_template: "{{ not is_number(states(pm25)) }}"
+    for: "00:15:00"
+condition: []
+action:
+  # Ask the bridge what this automation is currently requesting (0 = nothing).
+  - wait_for_trigger:
+      - platform: mqtt
+        topic: ap2/state
+    timeout: "00:00:10"
+    continue_on_timeout: false
+  - variables:
+      mine: >-
+        {{ wait.trigger.payload_json.requests | selectattr('source', 'eq', 'air-quality')
+           | map(attribute='level') | first | default('0') | int(0) }}
+      pm: "{{ states(pm25) | float(0) }}"
+      want: >-
+        {% if trigger.id == 'off' %}0
+        {% elif trigger.id == '4' %}4
+        {% elif trigger.id == 'ease' %}{{ 2 if mine == 4 else mine }}
+        {% else %}{{ [mine, 2] | max }}{% endif %}
+  # Only speak up when something changes
+  - condition: template
+    value_template: "{{ want | int != mine }}"
+  - service: mqtt.publish
+    data:
+      topic: ap2/set/air-quality
+      payload: "{{ want | int }}"
+mode: queued
+max: 5

@@ -1,0 +1,11 @@
+# Your Wi-Fi and MQTT passwords. Copy config.example.h to make this file.
+firmware/include/config.h
+
+# Build output. The firmware image has your passwords in it too.
+.pio/
+*.bin
+*.elf
+
+# ap2_probe.py logs the addresses of nearby Bluetooth devices
+*.log
+__pycache__/
