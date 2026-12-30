@@ -1,5 +1,6 @@
 # Your Wi-Fi and MQTT passwords. Copy config.example.h to make this file.
-firmware/include/config.h
+firmware/include/*config*
+!firmware/include/config.example.h
 
 # Build output. The firmware image has your passwords in it too.
 .pio/
