@@ -44,8 +44,9 @@ it reachable from the internet.
 - [HTTP and MQTT commands](docs/commands.md)
 - **Home Assistant:** with the MQTT integration set up, "AP2 purifier" appears by itself.
   [home-assistant/](home-assistant/) has an automation that runs it by a PM2.5 sensor.
-- **Snapmaker U1:** a mod for my
-  [U1 firmware](https://github.com/rando-calrissian/SnapmakerU1-Extended-Firmware-Mod-Virtual-Toolheads)
+- **Snapmaker U1:** the
+  [AP2 Purifier mod](https://github.com/rando-calrissian/SnapmakerU1-Extended-Firmware-Mod-Virtual-Toolheads/blob/mods/overlays/mods/rando_calrissian/06-ap2-purifier/README.md)
+  in my [U1 firmware](https://github.com/rando-calrissian/SnapmakerU1-Extended-Firmware-Mod-Virtual-Toolheads)
   runs the AP2 with your prints and shows it as a fan in Fluidd. It is not in a release
   yet.
 - [Bluetooth protocol](docs/protocol.md), and [tools/ap2_probe.py](tools/ap2_probe.py) to
